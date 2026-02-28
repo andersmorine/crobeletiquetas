@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Produção de Etiquetas • Ordem de Fabrico</title>
+  <meta name="color-scheme" content="dark light" />
+  <style>
+    :root{
+      --bg:#0a1220;
+      --line:rgba(255,255,255,.09);
+      --text:#e8eefc;
+      --muted:rgba(232,238,252,.72);
+      --good:#35d07f;
+      --warn:#f5c542;
+      --bad:#ff5a7a;
+      --accent:#4aa3ff;
+      --shadow: 0 14px 45px rgba(0,0,0,.45);
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1000px 650px at 15% 10%, rgba(74,163,255,.22), transparent 60%),
+        radial-gradient(900px 650px at 85% 20%, rgba(53,208,127,.18), transparent 55%),
+        radial-gradient(900px 650px at 55% 90%, rgba(245,197,66,.14), transparent 55%),
+        linear-gradient(180deg, #07101f, #050a14 55%, #04070f);
+      overflow-x:hidden;
+    }
+
+    .app{max-width:1140px;margin:22px auto 34px;padding:0 16px;}
+    .topbar{
+      display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+      padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: var(--shadow); position:sticky; top:12px; z-index:5; backdrop-filter: blur(10px);
+    }
+    @media (max-width: 980px){ .topbar{position:relative;top:auto;} }
+
+    .brand{display:flex;flex-direction:column;gap:3px;}
+    .kicker{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;}
+    .dot{width:10px;height:10px;border-radius:99px;background:var(--good);box-shadow:0 0 0 5px rgba(53,208,127,.15);}
+    h1{margin:0;font-size:20px;letter-spacing:.2px;}
+    .subtitle{margin:0;font-size:12.5px;color:var(--muted);line-height:1.35;max-width:820px;}
+
+    .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .btn{
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      color:var(--text); padding:10px 12px; border-radius:12px;
+      font-weight:800; font-size:13px; cursor:pointer; transition:.15s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,.22);
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); border-color:rgba(255,255,255,.16)}
+    .btn:active{transform:translateY(0px)}
+    .btn.primary{background: linear-gradient(180deg, rgba(74,163,255,.28), rgba(74,163,255,.12)); border-color: rgba(74,163,255,.35);}
+    .btn.ghost{background: rgba(255,255,255,.04);}
+    .btn.danger{background: rgba(255,90,122,.10); border-color: rgba(255,90,122,.35);}
+    .btn.small{padding:8px 10px;font-size:12px;border-radius:10px; box-shadow:none;}
+
+    .grid{display:grid;grid-template-columns: 440px 1fr; gap:14px; margin-top:14px;}
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr;} }
+
+    .panel{
+      border:1px solid var(--line); border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      box-shadow: var(--shadow); overflow:hidden;
+    }
+    .head{
+      padding:14px 16px; border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+    }
+    .head h2{margin:0;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:rgba(232,238,252,.9);}
+    .body{padding:14px 16px 18px;}
+    .fields{display:grid;grid-template-columns: 1fr 1fr; gap:12px;}
+    .field{display:flex;flex-direction:column;gap:6px; min-width:0;}
+    .field.full{grid-column:1/-1;}
+    .label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:rgba(232,238,252,.86);}
+    .hint{color:var(--muted);font-size:11px;white-space:nowrap;}
+    .input,.select{
+      width:100%; border:1px solid rgba(255,255,255,.10); border-radius:12px;
+      padding:10px 11px; background: rgba(10,18,32,.75); color:var(--text);
+      font-size:13px; outline:none; transition:.15s ease; box-shadow: inset 0 0 0 1px rgba(0,0,0,.22);
+    }
+    .input:focus,.select:focus{border-color: rgba(74,163,255,.45); box-shadow: 0 0 0 5px rgba(74,163,255,.35);}
+
+    .small{font-size:12px;color:var(--muted);line-height:1.35;}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+    .chip{
+      font-family:var(--mono); font-size:12px; padding:8px 10px;
+      background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09);
+      border-radius:999px; color:rgba(232,238,252,.9);
+      display:flex; align-items:center; gap:8px;
+    }
+    .chip b{font-family:var(--sans); font-weight:900;}
+
+    .status{
+      margin-top:12px; padding:12px 12px; border-radius:14px;
+      border:1px solid rgba(255,255,255,.10); background: rgba(255,255,255,.04);
+      font-size:13px; line-height:1.35; color:rgba(232,238,252,.92);
+    }
+    .status.ok{border-color: rgba(53,208,127,.35); background: rgba(53,208,127,.08);}
+    .status.warn{border-color: rgba(245,197,66,.38); background: rgba(245,197,66,.08);}
+    .status.bad{border-color: rgba(255,90,122,.40); background: rgba(255,90,122,.09);}
+
+    .kpis{display:grid;grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px;}
+    @media (max-width: 720px){ .kpis{grid-template-columns:1fr;} }
+    .kpi{
+      padding:14px 14px; border-radius:var(--radius);
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      box-shadow: 0 12px 26px rgba(0,0,0,.25);
+    }
+    .kpi .t{font-size:12px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+    .kpi .v{font-size:22px;font-weight:900;margin-top:6px;}
+    .kpi .s{margin-top:6px;font-size:12px;color:rgba(232,238,252,.85);}
+
+    /* Tabela de caixas */
+    .tableWrap{
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      overflow:hidden;
+      background: rgba(255,255,255,.03);
+      margin-top:10px;
+    }
+    table{width:100%;border-collapse:collapse;}
+    th,td{padding:10px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px;}
+    th{color:rgba(232,238,252,.85);text-transform:uppercase;letter-spacing:.10em;font-size:11px;background: rgba(255,255,255,.03);}
+    td{color:rgba(232,238,252,.92);}
+    tr:last-child td{border-bottom:none;}
+    td.actions{width:120px;text-align:right;}
+    .pill{
+      font-family:var(--mono);
+      padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.10);
+      background: rgba(10,18,32,.65);
+      display:inline-flex; gap:6px; align-items:center;
+      font-size:12px;
+    }
+
+    /* Impressão: imprimir apenas o Relatório Final */
+    #printReport{display:none;}
+    @media print{
+      body{background:#fff !important;}
+      .app{display:none !important;}
+      #printReport{display:block !important;}
+      @page{margin: 12mm;}
+    }
+
+    /* Estilo do relatório */
+    .printWrap{font-family: var(--sans); color:#0b1220;}
+    .printHeader{
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:16px; padding:8px 0 14px 0; border-bottom:1px solid #d9dde6; margin-bottom:14px;
+    }
+    .printTitle{font-size:20px;font-weight:900;}
+    .printSub{font-size:12px;color:#475569;margin-top:4px;}
+    .printBadge{
+      font-size:12px;font-weight:800;padding:8px 10px;border:1px solid #d9dde6;border-radius:10px;
+      min-width:260px;text-align:right;
+    }
+    .printGrid{display:grid;grid-template-columns: repeat(2, minmax(0, 1fr));gap:12px;}
+    .printCard{padding:12px;border:1px solid #d9dde6;border-radius:12px;}
+    .printCardTitle{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;}
+    .printRow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed #e5e7eb;}
+    .printRow:last-child{border-bottom:none;}
+    .printRow span{color:#475569;font-size:12px;}
+    .printRow strong{font-size:12px;}
+    .printNotes{margin-top:12px;padding:12px;border:1px solid #d9dde6;border-radius:12px;}
+    .printFooter{margin-top:16px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#475569;padding-top:10px;border-top:1px solid #d9dde6;}
+  </style>
+</head>
+
+<body>
+  <div class="app" role="application" aria-label="Painel de Produção de Etiquetas">
+    <div class="topbar">
+      <div class="brand">
+        <div class="kicker"><span class="dot" aria-hidden="true"></span> Produção • Etiquetas em Rolo</div>
+        <h1>Ordem de Fabrico — Cálculo de Rolo & Embalagem</h1>
+        <p class="subtitle">
+           <b>CROBEL</b>
+        </p>
+      </div>
+      <div class="tools" role="toolbar" aria-label="Ações">
+        <button class="btn primary" id="btnCalc" type="button">Calcular</button>
+        <button class="btn ghost" id="btnExact" type="button" aria-pressed="false">Quantidade exata: OFF</button>
+        <button class="btn ghost" id="btnPdf" type="button">PDF</button>
+        <button class="btn ghost" id="btnReset" type="button">Limpar</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="hDados">
+        <div class="head">
+          <h2 id="hDados">Dados</h2>
+          <div class="chip" aria-label="Formato"> <b>Formato:</b> ALTURA×LARGURA (mm)</div>
+        </div>
+        <div class="body">
+          <div class="fields">
+            <div class="field full">
+              <div class="label"><span>Referência / Produto</span><span class="hint">vai no relatório</span></div>
+              <input class="input" id="refName" placeholder="Ex.: ETQ-ABC-1000" autocomplete="off" />
+            </div>
+
+            <div class="field full">
+              <div class="label"><span>Etiqueta (Altura×Largura) em mm</span><span class="hint">ex.: 60x60</span></div>
+              <input class="input" id="sizeStr" placeholder="Ex.: 60x60" value="60x60" inputmode="decimal" />
+            </div>
+
+            <div class="field">
+              <div class="label"><span>Quantidade total de etiquetas</span><span class="hint">final</span></div>
+              <input class="input" id="totalLabels" value="400000" inputmode="numeric" />
+            </div>
+
+            <div class="field">
+              <div class="label"><span>Etiquetas por rolo</span><span class="hint">por rolo</span></div>
+              <input class="input" id="labelsPerRoll" value="7500" inputmode="numeric" />
+            </div>
+
+            <div class="field">
+              <div class="label"><span>Diâmetro do CONE  em mm</span></div>
+              <input class="input" id="coreMm" value="76" inputmode="decimal" />
+            </div>
+
+            <div class="field">
+              <div class="label"><span>Espessura (mm)</span><span class="hint">material + cola</span></div>
+              <input class="input" id="thicknessMm" value="0.12" inputmode="decimal" />
+            </div>
+
+            <div class="field">
+              <div class="label"><span>Gap (mm)</span><span class="hint">entre etiquetas</span></div>
+              <input class="input" id="gapMm" value="3" inputmode="decimal" />
+            </div>
+
+            <div class="field">
+              <div class="label"><span>Largura do rolo (mm)</span></div>
+              <input class="input" id="rollWidthMm" value="" inputmode="decimal" placeholder="Auto" />
+            </div>
+
+            <div class="field">
+              <div class="label"><span>Folga na caixa (mm)</span></div>
+              <input class="input" id="clearanceMm" value="6" inputmode="decimal" />
+            </div>
+
+            <div class="field">
+              <div class="label"><span>Modo de embalagem</span></div>
+              <input class="input" value="Deitado" disabled />
+              <input type="hidden" id="packMode" value="lying" />
+            </div>
+
+            <div class="field full">
+              <div class="label"><span>Caixas disponíveis </span></div>
+              <div class="small">
+                Adicionar as caixas 
+              </div>
+
+              <div class="tableWrap" aria-label="Lista de caixas">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>Dimensões (cm)</th>
+                      <th>Dimensões (mm)</th>
+                      <th class="actions">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="boxRows"></tbody>
+                </table>
+              </div>
+
+              <div class="fields" style="margin-top:10px;">
+                <div class="field">
+                  <div class="label"><span>Nome</span><span class="hint">ex.: 20×20×20</span></div>
+                  <input class="input" id="newBoxName" placeholder="20×20×20" />
+                </div>
+                <div class="field">
+                  <div class="label"><span>L×W×H (cm)</span><span class="hint">ex.: 20,20,20</span></div>
+                  <input class="input" id="newBoxDims" placeholder="20,20,20" />
+                </div>
+                <div class="field full" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                  <button class="btn small primary" id="btnAddBox" type="button">Adicionar caixa</button>
+                  <button class="btn small ghost" id="btnResetBoxes" type="button">Repor padrão</button>
+                </div>
+              </div>
+
+              </div>
+          </div>
+
+          <div class="status ok" id="statusBox" role="status" aria-live="polite">
+            Preenche e clica em <b>Calcular</b>.
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="hRes">
+        <div class="head">
+          <h2 id="hRes">Resultados</h2>
+          <div class="chip"><b>Saída:</b> rolo + caixas</div>
+        </div>
+        <div class="body">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="t">Etiqueta</div>
+              <div class="v"><span id="kpiHW">—</span></div>
+              <div class="s">Altura × Largura (mm)</div>
+            </div>
+            <div class="kpi">
+              <div class="t">Comprimento por rolo</div>
+              <div class="v"><span id="kpiMetersPerRoll">—</span> <span style="font-size:14px;color:var(--muted)">m</span></div>
+              <div class="s"><span id="kpiCmPerRoll">—</span> cm</div>
+            </div>
+            <div class="kpi">
+              <div class="t">OD final do rolo</div>
+              <div class="v"><span id="kpiOD">—</span> <span style="font-size:14px;color:var(--muted)">mm</span></div>
+              <div class="s"><span id="kpiODcm">—</span> cm</div>
+            </div>
+
+            <div class="kpi">
+              <div class="t">Rolos</div>
+              <div class="v" id="kpiTotalRolls">—</div>
+              <div class="s">Total necessário</div>
+            </div>
+            <div class="kpi">
+              <div class="t">Último rolo</div>
+              <div class="v" id="kpiLastRollLabels">—</div>
+              <div class="s" id="kpiLastRollDetail">Etiquetas no último rolo</div>
+            </div>
+
+
+            <div class="kpi">
+              <div class="t">Caixa principal</div>
+              <div class="v" id="kpiBoxMain">—</div>
+              <div class="s"><span id="kpiBoxMainDetail">—</span></div>
+            </div>
+
+            <div class="kpi">
+              <div class="t">Últimos rolos</div>
+              <div class="v" id="kpiBoxRemainder">—</div>
+              <div class="s"><span id="kpiBoxRemainderDetail">—</span></div>
+            </div>
+          </div>
+
+          <div class="kpis" style="margin-top:12px;">
+            <div class="kpi">
+              <div class="t">Caixas (total)</div>
+              <div class="v" id="kpiBoxesTotal">—</div>
+              <div class="s"><span id="kpiBoxesTotalDetail">—</span></div>
+            </div>
+            <div class="kpi">
+              <div class="t">Caixas (principal)</div>
+              <div class="v" id="kpiBoxesMain">—</div>
+              <div class="s"><span id="kpiBoxesMainDetail">—</span></div>
+            </div>
+            <div class="kpi">
+              <div class="t">Caixas (sobras)</div>
+              <div class="v" id="kpiBoxesRemainder">—</div>
+              <div class="s"><span id="kpiBoxesRemainderDetail">—</span></div>
+            </div>
+          </div>
+
+          <div class="small" style="margin-top:12px;">
+            Critério: <b>minimizar espaço livre estimado</b>. Para o grosso usa “caixa principal” (caixas cheias) e para o resto escolhe a melhor “caixa de sobras”.
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- RELATÓRIO FINAL (apenas impressão) -->
+  <section id="printReport" aria-hidden="true">
+    <div class="printWrap">
+      <div class="printHeader">
+        <div>
+          <div class="printTitle">Relatório Final • Ordem de Fabrico</div>
+          <div class="printSub" id="prDate"></div>
+        </div>
+        <div class="printBadge" id="prRef"></div>
+      </div>
+
+      <div class="printGrid">
+        <div class="printCard">
+          <div class="printCardTitle">Etiqueta</div>
+          <div class="printRow"><span>Referência</span><strong id="prRef2">—</strong></div>
+          <div class="printRow"><span>Altura (mm)</span><strong id="prH">—</strong></div>
+          <div class="printRow"><span>Largura (mm)</span><strong id="prW">—</strong></div>
+          <div class="printRow"><span>Gap (mm)</span><strong id="prGap">—</strong></div>
+        </div>
+
+        <div class="printCard">
+          <div class="printCardTitle">Quantidade</div>
+          <div class="printRow"><span>Quantidade encomendada</span><strong id="prOrderedLbl">—</strong></div>
+          <div class="printRow"><span>Quantidade produzida</span><strong id="prProducedLbl">—</strong></div>
+          <div class="printRow"><span>Diferença</span><strong id="prDiffLbl">—</strong></div>
+          <div class="printRow"><span>Etiquetas/rolo</span><strong id="prPerRoll">—</strong></div>
+          <div class="printRow"><span>Último rolo (etiquetas)</span><strong id="prLastRoll">—</strong></div>
+<div class="printRow"><span>Rolos totais</span><strong id="prTotalRolls">—</strong></div>
+          <div class="printRow"><span>Metros totais</span><strong id="prTotalMeters">—</strong></div>
+        </div>
+
+        <div class="printCard">
+          <div class="printCardTitle">Rolo</div>
+          <div class="printRow"><span>Core (mm)</span><strong id="prCore">—</strong></div>
+          <div class="printRow"><span>Espessura (mm)</span><strong id="prThk">—</strong></div>
+          <div class="printRow"><span>Comprimento/rolo</span><strong id="prMetersPerRoll">—</strong></div>
+          <div class="printRow"><span>Comprimento/rolo (cm)</span><strong id="prCmPerRoll">—</strong></div>
+          <div class="printRow"><span>OD final</span><strong id="prOD">—</strong></div>
+          <div class="printRow"><span>OD final (cm)</span><strong id="prODcm">—</strong></div>
+          <div class="printRow"><span>Largura do rolo (mm)</span><strong id="prRollW">—</strong></div>
+        </div>
+
+        <div class="printCard">
+          <div class="printCardTitle">Embalagem</div>
+          <div class="printRow"><span>Caixa principal</span><strong id="prBoxMain">—</strong></div>
+          <div class="printRow"><span>Caixas principais</span><strong id="prBoxesMain">—</strong></div>
+          <div class="printRow"><span>Rolos por caixa (principal)</span><strong id="prRpbMain">—</strong></div>
+          <div class="printRow"><span>Sobras (rolos)</span><strong id="prRemainder">—</strong></div>
+          <div class="printRow"><span>Caixa para sobras</span><strong id="prBoxRem">—</strong></div>
+          <div class="printRow"><span>Caixas de sobras</span><strong id="prBoxesRem">—</strong></div>
+          <div class="printRow"><span>Total de caixas</span><strong id="prBoxesTotal">—</strong></div>
+          <div class="printRow"><span>Espaço livre estimado</span><strong id="prWaste">—</strong></div>
+        </div>
+      </div>
+
+      <div class="printNotes">
+        <div class="printCardTitle">Notas</div>
+        <div id="prNotes">—</div>
+      </div>
+
+      <div class="printFooter">
+        <div>Gerado pelo Painel de Produção de Etiquetas</div>
+        <div>Ass.: ____________________________</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    "use strict";
+
+    // Modo de produção: quando ON, o último rolo pode ter menos etiquetas para entregar a quantidade exata.
+    window.__exactMode = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    const fmt = {
+      dec(n, d=2){
+        if (!Number.isFinite(n)) return "—";
+        return n.toLocaleString('pt-PT', {minimumFractionDigits:d, maximumFractionDigits:d});
+      },
+      int(n){
+        if (!Number.isFinite(n)) return "—";
+        return Math.round(n).toLocaleString('pt-PT');
+      }
+    };
+
+    function toNumber(v){
+      const s = String(v ?? "").trim().replace(/\s+/g,'').replace(',', '.');
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function setStatus(kind, html){
+      const box = $("statusBox");
+      box.classList.remove("ok","warn","bad");
+      box.classList.add(kind);
+      box.innerHTML = html;
+    }
+
+    function parseHeightWidth(str){
+      const s = String(str||'').toLowerCase().replace(/\s+/g,'').replace(',', '.');
+      const m = s.match(/^(\d+(\.\d+)?)(x|\*|×)(\d+(\.\d+)?)$/);
+      if (!m) return {h:NaN,w:NaN};
+      return {h:Number(m[1]), w:Number(m[4])};
+    }
+
+    function parseDimsCm(str){
+      const s = String(str||'').trim().toLowerCase().replace(/\s+/g,'');
+      if (!s) return {L:NaN,W:NaN,H:NaN};
+      const cleaned = s.replace(/×/g,'x').replace(/;/g,',').replace(/:/g,',');
+      let parts;
+      if (cleaned.includes('x')) parts = cleaned.split('x');
+      else parts = cleaned.split(',');
+      if (!parts || parts.length !== 3) return {L:NaN,W:NaN,H:NaN};
+      const L = toNumber(parts[0]);
+      const W = toNumber(parts[1]);
+      const H = toNumber(parts[2]);
+      return {L,W,H};
+    }
+
+    function computeODmm(coreMm, thicknessMm, lengthMm){
+      if (!(coreMm>0 && thicknessMm>0 && lengthMm>0)) return NaN;
+      const OD2 = (coreMm*coreMm) + (4 * thicknessMm * lengthMm) / Math.PI;
+      return Math.sqrt(OD2);
+    }
+
+    function boxCapacityMm(boxL, boxW, boxH, rollOD, rollWidth, baseClearance=0, mode="auto"){
+      const L = boxL - 2*baseClearance;
+      const W = boxW - 2*baseClearance;
+      const H = boxH;
+      if (!(L>0 && W>0 && H>0 && rollOD>0 && rollWidth>0)) return {cap:0, mode:""};
+
+      const standing = () => {
+        const perLayer = Math.floor(L/rollOD) * Math.floor(W/rollOD);
+        const layers = Math.floor(H/rollWidth);
+        return {cap: Math.max(0, perLayer*layers), mode:"em pé"};
+      };
+      const lyingA = () => {
+        const perLayer = Math.floor(W/rollOD) * Math.floor(H/rollOD);
+        const layers = Math.floor(L/rollWidth);
+        return {cap: Math.max(0, perLayer*layers), mode:"deitado (largura em L)"};
+      };
+      const lyingB = () => {
+        const perLayer = Math.floor(L/rollOD) * Math.floor(H/rollOD);
+        const layers = Math.floor(W/rollWidth);
+        return {cap: Math.max(0, perLayer*layers), mode:"deitado (largura em W)"};
+      };
+      const lyingC = () => {
+        const perLayer = Math.floor(L/rollOD) * Math.floor(W/rollOD);
+        const layers = Math.floor(H/rollWidth);
+        return {cap: Math.max(0, perLayer*layers), mode:"deitado (largura em H)"};
+      };
+
+      let opts = [];
+      if (mode === "standing") opts = [standing()];
+      else if (mode === "lying") opts = [lyingA(), lyingB(), lyingC()];
+      else opts = [standing(), lyingA(), lyingB(), lyingC()];
+
+      let best = opts[0];
+      for (const o of opts) if (o.cap > best.cap) best = o;
+      return best;
+    }
+
+    function boxesNeeded(totalRolls, perBox){
+      if (!(totalRolls>0 && perBox>0)) return NaN;
+      return Math.ceil(totalRolls / perBox);
+    }
+
+    function rollVolMm3(odMm, widthMm){
+      const r = odMm / 2;
+      return Math.PI * r * r * widthMm;
+    }
+    function boxVolMm3(box){ return box.Lmm * box.Wmm * box.Hmm; }
+    function mm3ToLiters(mm3){ return mm3 / 1e6; }
+
+    const BOX_KEY = "pe_boxes_v1";
+
+    function defaultBoxes(){
+      return [
+        {id: crypto.randomUUID?.() || String(Math.random()), name:"30×30×30", Lcm:30, Wcm:30, Hcm:30},
+        {id: crypto.randomUUID?.() || String(Math.random()), name:"30×30×35", Lcm:30, Wcm:30, Hcm:35},
+        {id: crypto.randomUUID?.() || String(Math.random()), name:"30×30×40", Lcm:30, Wcm:30, Hcm:40},
+      ];
+    }
+
+    function loadBoxes(){
+      try{
+        const raw = localStorage.getItem(BOX_KEY);
+        if (!raw) return defaultBoxes();
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr) || arr.length === 0) return defaultBoxes();
+        return arr;
+      }catch(_){
+        return defaultBoxes();
+      }
+    }
+
+    function saveBoxes(arr){
+      localStorage.setItem(BOX_KEY, JSON.stringify(arr));
+    }
+
+    function normBox(b){
+      const Lcm = Number(b.Lcm), Wcm = Number(b.Wcm), Hcm = Number(b.Hcm);
+      return {
+        id: b.id || (crypto.randomUUID?.() || String(Math.random())),
+        name: String(b.name || `${Lcm}×${Wcm}×${Hcm}`),
+        Lcm, Wcm, Hcm,
+        Lmm: Lcm*10, Wmm: Wcm*10, Hmm: Hcm*10
+      };
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, (m)=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function renderBoxes(){
+      const tbody = $("boxRows");
+      tbody.innerHTML = "";
+      const boxes = window.__boxes.map(normBox);
+
+      for (const b of boxes){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="pill">${escapeHtml(b.name)}</span></td>
+          <td>${fmt.dec(b.Lcm,0)}×${fmt.dec(b.Wcm,0)}×${fmt.dec(b.Hcm,0)}</td>
+          <td>${fmt.int(b.Lmm)}×${fmt.int(b.Wmm)}×${fmt.int(b.Hmm)}</td>
+          <td class="actions">
+            <button class="btn small danger" data-del="${b.id}" type="button">Remover</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      tbody.querySelectorAll("button[data-del]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const id = btn.getAttribute("data-del");
+          window.__boxes = window.__boxes.filter(x=>x.id !== id);
+          if (window.__boxes.length === 0) window.__boxes = defaultBoxes();
+          saveBoxes(window.__boxes);
+          renderBoxes();
+          calcSoon();
+        });
+      });
+    }
+
+    function recommendBoxFor(totalRolls, odMm, rollWidthMm, clearanceMm, packMode, boxes){
+      const rollV = rollVolMm3(odMm, rollWidthMm);
+      let best = null;
+
+      for (const raw of boxes){
+        const box = normBox(raw);
+        const capInfo = boxCapacityMm(box.Lmm, box.Wmm, box.Hmm, odMm, rollWidthMm, clearanceMm, packMode);
+        const cap = capInfo.cap;
+        if (!Number.isFinite(cap) || cap <= 0) continue;
+
+        const nBoxes = boxesNeeded(totalRolls, cap);
+        if (!Number.isFinite(nBoxes) || nBoxes <= 0) continue;
+
+        const waste = (nBoxes * boxVolMm3(box)) - (totalRolls * rollV);
+        const cand = {box, cap, nBoxes, waste, mode: capInfo.mode};
+
+        if (!best) best = cand;
+        else {
+          if (cand.waste < best.waste - 1e-6) best = cand;
+          else if (Math.abs(cand.waste - best.waste) <= 1e-6 && cand.nBoxes < best.nBoxes) best = cand;
+          else if (Math.abs(cand.waste - best.waste) <= 1e-6 && cand.nBoxes === best.nBoxes && cand.cap > best.cap) best = cand;
+        }
+      }
+      return best;
+    }
+
+    function recommendWithRemainder(totalRolls, odMm, rollWidthMm, clearanceMm, packMode, boxes){
+      const rollV = rollVolMm3(odMm, rollWidthMm);
+      let bestPlan = null;
+
+      for (const raw of boxes){
+        const main = normBox(raw);
+        const capInfo = boxCapacityMm(main.Lmm, main.Wmm, main.Hmm, odMm, rollWidthMm, clearanceMm, packMode);
+        const cap = capInfo.cap;
+        if (!(cap > 0)) continue;
+
+        const fullBoxes = Math.floor(totalRolls / cap);
+        const remainder = totalRolls - fullBoxes * cap;
+
+        const wasteMain = fullBoxes * (boxVolMm3(main) - cap * rollV);
+
+        let remRec = null;
+        let wasteRem = 0;
+        let remBoxes = 0;
+
+        if (remainder > 0){
+          remRec = recommendBoxFor(remainder, odMm, rollWidthMm, clearanceMm, packMode, boxes);
+          if (!remRec) continue;
+          wasteRem = remRec.waste;
+          remBoxes = remRec.nBoxes;
+        }
+
+        const totalBoxes = fullBoxes + remBoxes;
+        const totalWaste = wasteMain + wasteRem;
+
+        const plan = {
+          mainBox: main,
+          mainCap: cap,
+          mainMode: capInfo.mode,
+          fullBoxes,
+          remainder,
+          remRec,
+          totalBoxes,
+          totalWaste
+        };
+
+        if (!bestPlan) bestPlan = plan;
+        else{
+          if (plan.totalWaste < bestPlan.totalWaste - 1e-6) bestPlan = plan;
+          else if (Math.abs(plan.totalWaste - bestPlan.totalWaste) <= 1e-6 && plan.totalBoxes < bestPlan.totalBoxes) bestPlan = plan;
+          else if (Math.abs(plan.totalWaste - bestPlan.totalWaste) <= 1e-6 && plan.totalBoxes === bestPlan.totalBoxes && (plan.remRec?.nBoxes||0) < (bestPlan.remRec?.nBoxes||0)) bestPlan = plan;
+          else if (Math.abs(plan.totalWaste - bestPlan.totalWaste) <= 1e-6 && plan.totalBoxes === bestPlan.totalBoxes && (plan.remRec?.nBoxes||0) === (bestPlan.remRec?.nBoxes||0) && plan.mainCap > bestPlan.mainCap) bestPlan = plan;
+        }
+      }
+      return bestPlan;
+    }
+
+    function debounce(fn, ms){
+      let t = null;
+      return (...args)=>{
+        if (t) clearTimeout(t);
+        t = setTimeout(()=> fn(...args), ms);
+      };
+    }
+
+    function calc(){
+      const boxes = window.__boxes;
+      if (!boxes || boxes.length === 0){
+        setStatus("bad","Sem caixas configuradas. Usa <b>Repor padrão</b>.");
+        return null;
+      }
+
+      const refName = ($("refName").value || "").trim();
+      const sizeStr = ($("sizeStr").value || "").trim();
+      const {h:alturaMm, w:larguraMm} = parseHeightWidth(sizeStr);
+
+      const totalLabels = toNumber($("totalLabels").value);
+      const labelsPerRoll = toNumber($("labelsPerRoll").value);
+      const coreMm = toNumber($("coreMm").value);
+      const thicknessMm = toNumber($("thicknessMm").value);
+      const gapMm = toNumber($("gapMm").value);
+      const clearanceMm = toNumber($("clearanceMm").value);
+      const packMode = $("packMode").value;
+
+      const rollWidthRaw = ($("rollWidthMm").value || "").trim();
+      const rollWidthMm = rollWidthRaw.length ? toNumber(rollWidthRaw) : larguraMm;
+
+      if (!(alturaMm>0 && larguraMm>0)){
+        setStatus("bad", "Formato inválido. Usa <b>ALTURA×LARGURA</b> em mm, ex.: <b>60x60</b>.");
+        return null;
+      }
+      if (!(totalLabels>0 && labelsPerRoll>0)){
+        setStatus("bad", "Quantidade total e etiquetas por rolo têm de ser > 0.");
+        return null;
+      }
+      if (!(coreMm>0 && thicknessMm>0)){
+        setStatus("bad", "Core (tubete) e espessura têm de ser > 0.");
+        return null;
+      }
+      if (!(rollWidthMm>0)){
+        setStatus("bad", "Largura do rolo tem de ser > 0.");
+        return null;
+      }
+
+      const pitchMm = alturaMm + (Number.isFinite(gapMm) ? gapMm : 0);
+      const metersPerRoll = (labelsPerRoll * pitchMm) / 1000;
+      // Cálculo de rolos (modo exato vs "pode ir a mais")
+      const fullRolls = Math.floor(totalLabels / labelsPerRoll);
+      const remainderLabels = totalLabels - fullRolls * labelsPerRoll;
+      const exactMode = !!window.__exactMode;
+
+      const totalRolls = exactMode ? (remainderLabels > 0 ? (fullRolls + 1) : fullRolls) : Math.ceil(totalLabels / labelsPerRoll);
+      const lastRollLabels = exactMode ? (remainderLabels > 0 ? remainderLabels : labelsPerRoll) : labelsPerRoll;
+
+      // Total de metros: no modo exato, o último rolo pode ser mais curto
+      const metersTotal = (metersPerRoll * (totalRolls - 1)) + ((lastRollLabels * pitchMm) / 1000);
+
+      const lengthMm = metersPerRoll * 1000;
+      const odMm = computeODmm(coreMm, thicknessMm, lengthMm);
+
+      const plan = recommendWithRemainder(
+        totalRolls,
+        odMm,
+        rollWidthMm,
+        (Number.isFinite(clearanceMm)? clearanceMm : 0),
+        packMode,
+        boxes
+      );
+
+      $("kpiHW").textContent = `${fmt.dec(alturaMm,0)}×${fmt.dec(larguraMm,0)}`;
+      $("kpiMetersPerRoll").textContent = fmt.dec(metersPerRoll,2);
+      $("kpiCmPerRoll").textContent = fmt.dec(metersPerRoll*100,0);
+      $("kpiOD").textContent = fmt.dec(odMm,1);
+      $("kpiODcm").textContent = fmt.dec(odMm/10,2);
+      $("kpiTotalRolls").textContent = fmt.int(totalRolls);
+      $("kpiLastRollLabels").textContent = fmt.int(lastRollLabels);
+      $("kpiLastRollDetail").textContent = exactMode ? "Etiquetas no último rolo (exato)" : "Etiquetas no último rolo (livre)";
+
+      const clearOut = ()=>{
+        ["kpiBoxMain","kpiBoxMainDetail","kpiBoxRemainder","kpiBoxRemainderDetail","kpiBoxesTotal","kpiBoxesTotalDetail","kpiBoxesMain","kpiBoxesMainDetail","kpiBoxesRemainder","kpiBoxesRemainderDetail","kpiLastRollLabels","kpiLastRollDetail"]
+          .forEach(id => $(id).textContent = "—");
+      };
+
+      if (!plan){
+        clearOut();
+        setStatus("bad","Não coube em nenhuma caixa configurada. Adiciona caixas maiores ou reduz OD/largura do rolo.");
+        return null;
+      }
+
+      const mainName = plan.mainBox.name;
+      const mainCap = plan.mainCap;
+      $("kpiBoxMain").textContent = mainName;
+      $("kpiBoxMainDetail").textContent = `${fmt.int(mainCap)} rolos/caixa • caixas cheias: ${fmt.int(plan.fullBoxes)} • modo: ${plan.mainMode}`;
+
+      let remText = "Sem sobras";
+      let remDetail = "—";
+      if (plan.remainder > 0 && plan.remRec){
+        remText = plan.remRec.box.name;
+        remDetail = `${fmt.int(plan.remainder)} rolos • ${fmt.int(plan.remRec.cap)} rolos/caixa • ${fmt.int(plan.remRec.nBoxes)} caixa(s) • modo: ${plan.remRec.mode}`;
+      }
+      $("kpiBoxRemainder").textContent = remText;
+      $("kpiBoxRemainderDetail").textContent = remDetail;
+
+      $("kpiBoxesTotal").textContent = fmt.int(plan.totalBoxes);
+      $("kpiBoxesTotalDetail").textContent = `espaço livre ~ ${fmt.dec(mm3ToLiters(plan.totalWaste),2)} L`;
+
+      $("kpiBoxesMain").textContent = fmt.int(plan.fullBoxes);
+      $("kpiBoxesMainDetail").textContent = `${mainName} (cheias)`;
+
+      const remBoxes = plan.remRec ? plan.remRec.nBoxes : 0;
+      $("kpiBoxesRemainder").textContent = fmt.int(remBoxes);
+      $("kpiBoxesRemainderDetail").textContent = plan.remRec ? `${plan.remRec.box.name} (sobras)` : "—";
+
+      const noteOD = (odMm/10) < 30 ? "OD < 30cm ⇒ caixas 30×30×30 costumam ser viáveis." : "OD ≥ 30cm ⇒ atenção às caixas 30×30×30.";
+      const remainderLine = plan.remainder > 0
+        ? `Sobram <b>${fmt.int(plan.remainder)}</b> rolos ⇒ caixa para sobras: <b>${plan.remRec.box.name}</b> (${fmt.int(plan.remRec.nBoxes)} caixa(s)).`
+        : `Sem sobras (divisão exata por ${fmt.int(mainCap)} rolos/caixa).`;
+
+      const exactLine = exactMode ? `Modo exato: último rolo com <b>${fmt.int(lastRollLabels)}</b> etiquetas.` : `Modo livre: último rolo com <b>${fmt.int(labelsPerRoll)}</b> etiquetas (pode ir a mais).`;
+
+      setStatus("ok",
+        `OK: <b>${fmt.int(totalRolls)}</b> rolos • <b>${fmt.dec(metersPerRoll,2)}m</b>/rolo • OD <b>${fmt.dec(odMm,1)}mm</b> (${fmt.dec(odMm/10,2)}cm).<br>` +
+        `Caixa principal: <b>${mainName}</b> (${fmt.int(mainCap)} rolos/caixa) → <b>${fmt.int(plan.fullBoxes)}</b> caixa(s) cheias.<br>` +
+        `${remainderLine}<br>` +
+        `${exactLine}<br>` +
+        `${noteOD}`
+      );
+
+      window.__last = {
+        refName, sizeStr,
+        alturaMm, larguraMm, gapMm,
+        totalLabels, labelsPerRoll, totalRolls,
+        metersPerRoll, metersTotal,
+        coreMm, thicknessMm,
+        odMm, rollWidthMm,
+        clearanceMm, packMode,
+        plan,
+        exactMode,
+        lastRollLabels
+      };
+      return window.__last;
+    }
+
+    function fillPrintReport(res){
+      const now = new Date();
+      const pad = (n)=> String(n).padStart(2,"0");
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const ref = (res.refName && res.refName.length) ? res.refName : "Sem referência";
+      $("prDate").textContent = `Data/hora: ${stamp}`;
+      $("prRef").textContent = `REF: ${ref}`;
+      $("prRef2").textContent = ref;
+
+      $("prH").textContent = `${fmt.dec(res.alturaMm,0)} mm`;
+      $("prW").textContent = `${fmt.dec(res.larguraMm,0)} mm`;
+      $("prGap").textContent = Number.isFinite(res.gapMm) ? `${fmt.dec(res.gapMm,2)} mm` : "0 mm";
+
+            // Totais de produção
+      const orderedLabels = res.totalLabels;
+      const producedLabels = res.exactMode
+        ? res.totalLabels
+        : (res.totalRolls * res.labelsPerRoll);
+
+      const diffLabels = producedLabels - orderedLabels;
+
+      $("prOrderedLbl").textContent = fmt.int(orderedLabels);
+      $("prProducedLbl").textContent = fmt.int(producedLabels);
+      $("prDiffLbl").textContent = (diffLabels >= 0 ? "+" : "") + fmt.int(diffLabels);
+      $("prPerRoll").textContent = fmt.int(res.labelsPerRoll);
+      $("prLastRoll").textContent = fmt.int(res.lastRollLabels ?? res.labelsPerRoll);
+      $("prTotalRolls").textContent = fmt.int(res.totalRolls);
+      $("prTotalMeters").textContent = `${fmt.dec(res.metersTotal,2)} m`;
+
+      $("prCore").textContent = `${fmt.dec(res.coreMm,1)} mm`;
+      $("prThk").textContent = `${fmt.dec(res.thicknessMm,3)} mm`;
+      $("prMetersPerRoll").textContent = `${fmt.dec(res.metersPerRoll,2)} m`;
+      $("prCmPerRoll").textContent = `${fmt.dec(res.metersPerRoll*100,0)} cm`;
+      $("prOD").textContent = `${fmt.dec(res.odMm,1)} mm`;
+      $("prODcm").textContent = `${fmt.dec(res.odMm/10,2)} cm`;
+      $("prRollW").textContent = `${fmt.dec(res.rollWidthMm,0)} mm`;
+
+      if (res.plan){
+        const p = res.plan;
+        $("prBoxMain").textContent = `${p.mainBox.name} (modo: ${p.mainMode})`;
+        $("prBoxesMain").textContent = fmt.int(p.fullBoxes);
+        $("prRpbMain").textContent = fmt.int(p.mainCap);
+        $("prRemainder").textContent = fmt.int(p.remainder);
+
+        if (p.remainder > 0 && p.remRec){
+          $("prBoxRem").textContent = `${p.remRec.box.name} (modo: ${p.remRec.mode})`;
+          $("prBoxesRem").textContent = fmt.int(p.remRec.nBoxes);
+        } else {
+          $("prBoxRem").textContent = "—";
+          $("prBoxesRem").textContent = "0";
+        }
+
+        $("prBoxesTotal").textContent = fmt.int(p.totalBoxes);
+        $("prWaste").textContent = `${fmt.dec(mm3ToLiters(p.totalWaste),2)} L`;
+
+        $("prNotes").textContent =
+          `Estratégia: caixas principais cheias + caixa(s) menor(es) para sobras. Total etiquetas no relatório corresponde à produção efetiva (considerando modo exato ou livre). ` +
+           +
+          `Caixas configuradas: ${window.__boxes.length}.`;
+      } else {
+        $("prBoxMain").textContent = "Não coube";
+        $("prBoxesMain").textContent = "—";
+        $("prRpbMain").textContent = "—";
+        $("prRemainder").textContent = "—";
+        $("prBoxRem").textContent = "—";
+        $("prBoxesRem").textContent = "—";
+        $("prBoxesTotal").textContent = "—";
+        $("prWaste").textContent = "—";
+        $("prNotes").textContent = "Ajusta OD, largura do rolo, folga ou adiciona caixas maiores.";
+      }
+
+      $("printReport").setAttribute("aria-hidden","false");
+    }
+
+    function printFinal(){
+      const res = calc();
+      if (!res) return;
+      fillPrintReport(res);
+      window.print();
+    }
+
+    function resetAll(){
+      $("refName").value = "";
+      $("sizeStr").value = "60x60";
+      $("totalLabels").value = "400000";
+      $("labelsPerRoll").value = "7500";
+      $("coreMm").value = "76";
+      $("thicknessMm").value = "0.12";
+      $("gapMm").value = "3";
+      $("rollWidthMm").value = "";
+      $("clearanceMm").value = "6";
+      $("packMode").value = "lying";
+
+      ["kpiHW","kpiMetersPerRoll","kpiCmPerRoll","kpiOD","kpiODcm","kpiTotalRolls","kpiLastRollLabels","kpiLastRollDetail",
+       "kpiBoxMain","kpiBoxMainDetail","kpiBoxRemainder","kpiBoxRemainderDetail",
+       "kpiBoxesTotal","kpiBoxesTotalDetail","kpiBoxesMain","kpiBoxesMainDetail","kpiBoxesRemainder","kpiBoxesRemainderDetail","kpiLastRollLabels","kpiLastRollDetail"
+      ].forEach(id => $(id).textContent = "—");
+
+      setStatus("ok", `Preenche e clica em <b>Calcular</b>.`);
+
+      // reset do modo exato
+      window.__exactMode = false;
+      const b = $("btnExact");
+      if (b){
+        b.setAttribute("aria-pressed","false");
+        b.textContent = "Quantidade exata: OFF";
+      }
+
+      window.__last = null;
+    }
+
+    function addBox(){
+      const name = ($("newBoxName").value || "").trim();
+      const dims = ($("newBoxDims").value || "").trim();
+      const {L,W,H} = parseDimsCm(dims);
+      if (!(L>0 && W>0 && H>0)){
+        setStatus("warn","Dimensões inválidas. Usa <b>20,20,20</b> ou <b>20×20×20</b>.");
+        return;
+      }
+      const finalName = name.length ? name : `${fmt.dec(L,0)}×${fmt.dec(W,0)}×${fmt.dec(H,0)}`;
+      window.__boxes.push({id: crypto.randomUUID?.() || String(Math.random()), name: finalName, Lcm:L, Wcm:W, Hcm:H});
+      saveBoxes(window.__boxes);
+      $("newBoxName").value = "";
+      $("newBoxDims").value = "";
+      renderBoxes();
+      calcSoon();
+    }
+
+    function resetBoxes(){
+      window.__boxes = defaultBoxes();
+      saveBoxes(window.__boxes);
+      renderBoxes();
+      calcSoon();
+      setStatus("ok","Caixas repostas para o padrão.");
+    }
+
+    const calcSoon = debounce(calc, 220);
+
+    $("btnCalc").addEventListener("click", calc);
+    $("btnPdf").addEventListener("click", printFinal);
+    $("btnReset").addEventListener("click", ()=>{ resetAll(); calcSoon(); });
+
+    $("btnExact").addEventListener("click", ()=>{
+      window.__exactMode = !window.__exactMode;
+      const on = window.__exactMode;
+      const b = $("btnExact");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = on ? "Quantidade exata: ON" : "Quantidade exata: OFF";
+      calc();
+    });
+
+
+    $("btnAddBox").addEventListener("click", addBox);
+    $("btnResetBoxes").addEventListener("click", resetBoxes);
+
+    document.addEventListener("keydown", (e)=>{ if (e.key === "Enter") calc(); });
+
+    ["refName","sizeStr","totalLabels","labelsPerRoll","coreMm","thicknessMm","gapMm","rollWidthMm","clearanceMm","packMode"]
+      .forEach(id=>{
+        const el = $(id);
+        el.addEventListener("input", calcSoon);
+        el.addEventListener("change", calcSoon);
+      });
+
+    window.__boxes = loadBoxes();
+    renderBoxes();
+    resetAll();
+    calc();
+  </script>
+</body>
+</html>

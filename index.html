@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CROBEL • Cálculo Etiquetas Portal</title>
+  <style>
+    :root {
+      /* Azul Escuro Corporativo Profundo */
+      --bg: #050a14; 
+      --bg-gradient: #0a1629;
+      --text: #ffffff;
+      --accent: #4aa3ff; /* Azul mais claro para botões/detalhes */
+      --secondary: rgba(255, 255, 255, 0.5);
+      --border: rgba(255, 255, 255, 0.1);
+      --sans: "Inter", -apple-system, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      /* Gradiente subtil para não ser um azul plano e "pobre" */
+      background: radial-gradient(circle at 0% 0%, var(--bg-gradient) 0%, var(--bg) 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Detalhe de linha tecnológica no topo */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0; width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      padding: 0 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-section {
+      flex: 1;
+      animation: slideRight 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .brand-section h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4em;
+      margin: 0 0 24px 0;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .hero-text {
+      font-size: 5rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+
+    .hero-text span {
+      display: block;
+      color: var(--secondary);
+      font-weight: 300;
+    }
+
+    .action-section {
+      animation: fadeIn 1.5s ease-out;
+    }
+
+    .btn-enter {
+      display: inline-flex;
+      align-items: center;
+      gap: 15px;
+      padding: 24px 50px;
+      background: #ffffff;
+      color: #050a14;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 4px; /* Cantos levemente arredondados para seriedade */
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .btn-enter:hover {
+      background: var(--accent);
+      color: #ffffff;
+      transform: translateY(-5px);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+    }
+
+    .btn-enter svg {
+      transition: transform 0.3s ease;
+    }
+
+    .btn-enter:hover svg {
+      transform: translateX(5px);
+    }
+
+    .meta-info {
+      position: absolute;
+      bottom: 50px;
+      left: 60px;
+      right: 60px;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 25px;
+      font-size: 0.75rem;
+      color: var(--secondary);
+      letter-spacing: 0.1em;
+      font-family: ui-monospace, monospace;
+    }
+
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(-50px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      .container { flex-direction: column; align-items: flex-start; padding: 0 40px; }
+      .hero-text { font-size: 3.5rem; margin-bottom: 50px; }
+      .meta-info { left: 40px; right: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <div class="brand-section">
+      <h1>CROBEL &reg;</h1>
+      <p class="hero-text">
+        Cálculo de<span>Produção Etiquetas.</span>
+      </p>
+    </div>
+
+    <div class="action-section">
+      <a href="Crobel.html" class="btn-enter">
+        ACEDER TERMINAL
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </a>
+    </div>
+  </main>
+
+  <footer class="meta-info">
+    <div>ESTAÇÃO DE TRABALHO 01</div>
+    <div>SISTEMA DE PRECISÃO INDUSTRIAL</div>
+    <div>v4.2.0 // 2026</div>
+  </footer>
+
+</body>
+</html>
